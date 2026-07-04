@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auria — 冒险手册</title>
+
+  <!-- Google Fonts: Retro Pixel Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <script type="module" crossorigin src="/auria-rpg/assets/index-CWlElhhR.js"></script>
+  <link rel="stylesheet" crossorigin href="/auria-rpg/assets/index-Du71aXtw.css">
+</head>
+<body>
+  <!-- ===== 全局 JS 错误捕获 ===== -->
+  <script>
+    window.addEventListener('error', function(e) {
+      console.error('🚨 PAGE ERROR:', e.message, e.filename, e.lineno);
+      document.body.insertAdjacentHTML('afterbegin',
+        '<div style="background:#600;color:#ff6;padding:12px;font-family:monospace;font-size:14px;text-align:left">' +
+        '⚠️ JS Error: ' + e.message + '<br>📍 ' + (e.filename || '') + ':' + e.lineno +
+        '</div>');
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      console.error('🚨 PROMISE ERROR:', e.reason);
+    });
+  </script>
+
+  <!-- ===== Hero 英雄区 ===== -->
+  <section id="hero">
+    <div class="hero-content">
+      <p class="hero-subtitle" data-i18n="hero.subtitle">👋 HELLO, I'M</p>
+      <h1 class="hero-title">我 是 谁</h1>
+      <div class="hero-en" data-i18n="hero.en">WHO AM I</div>
+      <p class="hero-hint" data-i18n="hero.hint">↓ 向下滚动探索</p>
+    </div>
+  </section>
+
+  <!-- ===== 主应用 ===== -->
+  <div id="app">
+    <!-- ===== Header ===== -->
+    <header id="header">
+      <div class="header-left">
+        <span class="level-badge" data-i18n="header.level">LV</span><span>.21</span>
+        <h2 class="char-name">Auria</h2>
+        <span class="char-title">· <span data-i18n="header.title">探索者</span></span>
+      </div>
+      <div class="header-right">
+        <button class="lang-btn active" data-lang="zh">中</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="sound-btn" title="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <!-- ===== Main Content ===== -->
+    <main id="main-content">
+      <!-- Left Panel: Character Display -->
+      <aside id="character-panel">
+        <div class="panel character-panel-box">
+          <div class="canvas-wrapper">
+            <canvas id="character-canvas" width="288" height="384"></canvas>
+            <script>
+              // === Canvas 即时诊断测试（模块加载前执行）===
+              (function(){
+                try {
+                  var c = document.getElementById('character-canvas');
+                  if (!c) { console.warn('[DIAG] canvas id not found'); return; }
+                  var ctx = c.getContext('2d');
+                  if (!ctx) { console.warn('[DIAG] no 2d context'); return; }
+                  // 画一个淡色测试标记 — 如果角色渲染失败，能看到这个标记
+                  ctx.fillStyle = '#4ade80';
+                  ctx.fillRect(0, 0, 12, 12);
+                  ctx.fillStyle = '#60a5fa';
+                  ctx.fillRect(276, 0, 12, 12);
+                  ctx.fillStyle = '#fbbf24';
+                  ctx.fillRect(0, 372, 12, 12);
+                  ctx.fillStyle = '#ef4444';
+                  ctx.fillRect(276, 372, 12, 12);
+                  // 画一个中心十字
+                  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+                  ctx.fillRect(140, 0, 8, 384); // 竖线
+                  ctx.fillRect(0, 186, 288, 12); // 横线
+                  console.log('[DIAG] Canvas test pattern OK');
+                } catch(e) {
+                  console.error('[DIAG] Canvas test FAILED:', e.message);
+                }
+              })();
+            </script>
+          </div>
+          <div class="stat-bars">
+            <div class="stat-row">
+              <span class="stat-label hp-label">HP</span>
+              <div class="stat-track">
+                <div class="stat-fill hp-fill" style="width: 100%"></div>
+              </div>
+              <span class="stat-value">100</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label mp-label">MP</span>
+              <div class="stat-track">
+                <div class="stat-fill mp-fill" style="width: 75%"></div>
+              </div>
+              <span class="stat-value">45/60</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label exp-label">EXP</span>
+              <div class="stat-track">
+                <div class="stat-fill exp-fill" style="width: 75%"></div>
+              </div>
+              <span class="stat-value">75/100</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Panel: Content Sections -->
+      <section id="content-panel">
+        <!-- Equipment -->
+        <div class="panel section-box">
+          <h2 class="panel-title" data-i18n="panel.equipment">装 备</h2>
+          <div class="card-grid" id="equipment-grid">
+            <!-- JS 动态生成（以下为 fallback 占位） -->
+            <div class="equip-card fallback" data-i18n="equip.paddle">
+              <div class="card-info">
+                <div class="card-name">乒乓球拍</div>
+                <div class="card-desc">从小学接触开始一直有着断断续续的缘分</div>
+              </div>
+            </div>
+            <div class="equip-card fallback" data-i18n="equip.potato">
+              <div class="card-info">
+                <div class="card-name">土豆</div>
+                <div class="card-desc">标志着第一次清楚地知道自己不喜欢吃什么</div>
+              </div>
+            </div>
+            <div class="equip-card fallback" data-i18n="equip.sneakers">
+              <div class="card-info">
+                <div class="card-name">运动鞋</div>
+                <div class="card-desc">虽然其他鞋好看但只有运动鞋穿着舒服</div>
+              </div>
+            </div>
+            <div class="equip-card fallback" data-i18n="equip.book">
+              <div class="card-info">
+                <div class="card-name">书</div>
+                <div class="card-desc">虽然没有阅读习惯了但是囤书癖很严重</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="panel section-box">
+          <h2 class="panel-title" data-i18n="panel.achievements">已解锁成就</h2>
+          <div class="card-list" id="achievement-list">
+            <!-- JS 动态生成（以下为 fallback 占位） -->
+            <div class="achieve-card fallback">
+              <div class="card-icon">🏆</div>
+              <div class="card-info">
+                <div class="card-name">校乒乓球比赛团体第一</div>
+                <div class="card-desc">和队友一起拿下的团体冠军</div>
+              </div>
+            </div>
+            <div class="achieve-card fallback">
+              <div class="card-icon">❄️</div>
+              <div class="card-info">
+                <div class="card-name">义教冬令营</div>
+                <div class="card-desc">某个冬天，站上了人生第一次讲台</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quests -->
+        <div class="panel section-box">
+          <h2 class="panel-title" data-i18n="panel.quests">可接任务</h2>
+          <div class="quest-list" id="quest-list">
+            <!-- JS 动态生成（以下为 fallback 占位） -->
+            <div class="quest-item fallback"><span class="quest-icon">🤖</span><span class="quest-name">探索机器人运动算法</span><span class="quest-status">进行中</span></div>
+            <div class="quest-item fallback"><span class="quest-icon">💚</span><span class="quest-name">探索如何健康地过活</span><span class="quest-status">进行中</span></div>
+            <div class="quest-item fallback"><span class="quest-icon">📖</span><span class="quest-name">平衡同人女生活和学习</span><span class="quest-status">进行中</span></div>
+            <div class="quest-item fallback"><span class="quest-icon">🔧</span><span class="quest-name">探索硬件相关知识</span><span class="quest-status">进行中</span></div>
+            <div class="quest-item fallback"><span class="quest-icon">🌟</span><span class="quest-name">探索不一样的大学生活</span><span class="quest-status">进行中</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer id="footer">
+      <div class="social-links">
+        <a href="#" class="social-link" data-platform="xiaohongshu" target="_blank" rel="noopener">
+          <span class="social-icon">📕</span>
+          <span>小红书</span>
+        </a>
+        <a href="#" class="social-link" data-platform="weibo" target="_blank" rel="noopener">
+          <span class="social-icon">📱</span>
+          <span>微博</span>
+        </a>
+        <a href="#" class="social-link" data-platform="github" target="_blank" rel="noopener">
+          <span class="social-icon">🐙</span>
+          <span>GitHub</span>
+        </a>
+      </div>
+      <p class="copyright" data-i18n="footer.copyright">© 2026 Auria</p>
+    </footer>
+  </div>
+
+  <!-- ===== Modal Overlay ===== -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-box" role="dialog" aria-modal="true">
+      <button id="modal-close" aria-label="关闭">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+</body>
+</html>
